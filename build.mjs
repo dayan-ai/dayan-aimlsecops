@@ -6,3 +6,4 @@ fs.copyFileSync("dayan.pdf","dist/dayan.pdf");
 const demo=fs.readFileSync("demo.html","utf8");
 const data=JSON.parse(fs.readFileSync("demo-data.json","utf8"));
 fs.writeFileSync("dist/demo.html",demo.replace("DEMO_PAYLOAD",JSON.stringify(data).replaceAll("<","\\u003c")));
+fs.cpSync("supplement","dist/supplement",{recursive:true});

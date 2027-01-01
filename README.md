@@ -14,6 +14,12 @@
 
 </div>
 
+## V1 supplement · 1 January 2027
+
+[Read the exploratory update](https://dayan-aimlsecops.vercel.app/#update) · [Design review](supplement/Study_Design_Review.pdf) · [Pilot code and data](supplement/pilot.zip) · [Planning estimates](supplement/planning.json)
+
+In the separate-crash pilot, forecast and historical-average errors differed by less than 0.5 percentage points across all four logging designs. The proposed simultaneous-failure study is still locked. The update also documents the missing V1 privacy stress test and limits on the original claims. Claude produced the follow-up code and analyses under the author's direction. Independent review is pending. The original paper and benchmark below are unchanged.
+
 ## Research question
 
 A calendar agent receives permission at tick 9. The organizer withdraws it at tick 12. The calendar changes at tick 14. If the system requires permission through the write, the original approval no longer justifies the action.

@@ -1,0 +1,289 @@
+{
+ "pilot": {
+  "snapshots": {
+   "runs": 80,
+   "donors": 80,
+   "coverage": 0.7289027777777777,
+   "bias": 0.005481510416666668,
+   "se": 0.01161082009112109,
+   "se_ordinary": 0.008461337075781741,
+   "low": -0.0176240215646643,
+   "high": 0.02858704239799764,
+   "components": [
+    0.07566389671290313,
+    0.07109740292902106,
+    0.01417813251179528
+   ],
+   "bias_own_stream": -0.0032217013888888894,
+   "bias_independent": -0.009011111111111081,
+   "bias_past_average": -0.022597222222222157,
+   "abs_error": 0.05626762152777778,
+   "abs_error_past": 0.06073263888888891,
+   "abs_error_independent": 0.05740000000000001,
+   "error_90th": [
+    0.1349840277777778,
+    0.16586111111111115
+   ],
+   "repeat_sd": 0.024713399437569956,
+   "loss": {
+    "authority": 0.017986876421049975,
+    "gateway": 0.11758333333333333,
+    "calendar": 0.11858333333333333
+   }
+  },
+  "numbered log": {
+   "runs": 80,
+   "donors": 80,
+   "coverage": 0.6850694444444445,
+   "bias": -0.011088281250000009,
+   "se": 0.011614161386966144,
+   "se_ordinary": 0.00826763934458231,
+   "low": -0.03420046241006264,
+   "high": 0.01202389991006262,
+   "components": [
+    0.07392706341088179,
+    0.07293622302547959,
+    0.01574324492675497
+   ],
+   "bias_own_stream": -0.010753559027777783,
+   "bias_independent": -0.3858111111111112,
+   "bias_past_average": -0.004000000000000115,
+   "abs_error": 0.058508420138888885,
+   "abs_error_past": 0.05815381944444444,
+   "abs_error_independent": 0.3858111111111111,
+   "error_90th": [
+    0.12967222222222236,
+    0.14502083333333332
+   ],
+   "repeat_sd": 0.02610703588952548,
+   "loss": {
+    "authority": 0.05132516196956268,
+    "gateway": 0.12520833333333334,
+    "calendar": 0.12233112331549467
+   }
+  },
+  "chain in receipt": {
+   "runs": 80,
+   "donors": 80,
+   "coverage": 0.8461388888888891,
+   "bias": 0.02148307291666667,
+   "se": 0.011976411418684522,
+   "se_ordinary": 0.00885782208095908,
+   "low": -0.0023499858065155303,
+   "high": 0.045316131639848864,
+   "components": [
+    0.07922653196720861,
+    0.07209601849097277,
+    0.001734217586650927
+   ],
+   "bias_own_stream": -0.007366406250000002,
+   "bias_independent": 0.020372222222221792,
+   "bias_past_average": -0.002166666666666872,
+   "abs_error": 0.06360564236111112,
+   "abs_error_past": 0.06336875,
+   "abs_error_independent": 0.06196666666666667,
+   "error_90th": [
+    0.11898611111111108,
+    0.15882638888888886
+   ],
+   "repeat_sd": 0.025397777629391525,
+   "loss": {
+    "authority": 0.01434015410429656,
+    "gateway": 0.0,
+    "calendar": 0.1259861111111111
+   }
+  },
+  "numbered log, mirrored": {
+   "runs": 40,
+   "donors": 40,
+   "coverage": 0.7576666666666666,
+   "bias": -0.0056621527777777755,
+   "se": 0.018469080030818524,
+   "se_ordinary": 0.013071109966012249,
+   "low": -0.04241562203910664,
+   "high": 0.03109131648355109,
+   "components": [
+    0.08264501518429909,
+    0.08249946643898631,
+    0.012582678459474009
+   ],
+   "bias_own_stream": -0.0056378472222222194,
+   "bias_independent": -0.07013333333333327,
+   "bias_past_average": -0.0019444444444444153,
+   "abs_error": 0.06822604166666665,
+   "abs_error_past": 0.0682138888888889,
+   "abs_error_independent": 0.09045555555555557,
+   "error_90th": [
+    0.1339138888888889,
+    0.1789166666666667
+   ],
+   "repeat_sd": 0.023810083535609657,
+   "loss": {
+    "authority": 0.053948940115447284,
+    "gateway": 0.12644444444444444,
+    "calendar": 0.11633505240649548,
+    "mirror": 0.0848496460804746
+   }
+  }
+ },
+ "size": {
+  "150 runs, 50 donors, spread x1": {
+   "se": 0.01207489718789321,
+   "margin 3, true error 0": 0.55,
+   "margin 3, true error 1": 0.445,
+   "margin 3, true error 2": 0.19333333333333333,
+   "margin 3.5, true error 0": 0.7466666666666667,
+   "margin 3.5, true error 1": 0.6233333333333333,
+   "margin 3.5, true error 2": 0.35,
+   "margin 5, true error 0": 0.98,
+   "margin 5, true error 1": 0.945,
+   "margin 5, true error 2": 0.7716666666666666
+  },
+  "150 runs, 50 donors, spread x1.25": {
+   "se": 0.015093621484866515,
+   "margin 3, true error 0": 0.22,
+   "margin 3, true error 1": 0.19833333333333333,
+   "margin 3, true error 2": 0.1,
+   "margin 3.5, true error 0": 0.45166666666666666,
+   "margin 3.5, true error 1": 0.395,
+   "margin 3.5, true error 2": 0.24833333333333332,
+   "margin 5, true error 0": 0.885,
+   "margin 5, true error 1": 0.8,
+   "margin 5, true error 2": 0.6133333333333333
+  },
+  "150 runs, 50 donors, spread x1.5": {
+   "se": 0.018112345781839817,
+   "margin 3, true error 0": 0.02666666666666667,
+   "margin 3, true error 1": 0.02666666666666667,
+   "margin 3, true error 2": 0.013333333333333334,
+   "margin 3.5, true error 0": 0.18833333333333332,
+   "margin 3.5, true error 1": 0.18666666666666668,
+   "margin 3.5, true error 2": 0.10833333333333334,
+   "margin 5, true error 0": 0.68,
+   "margin 5, true error 1": 0.6366666666666667,
+   "margin 5, true error 2": 0.48833333333333334
+  },
+  "150 runs, 150 donors, spread x1": {
+   "se": 0.008746320883641554,
+   "margin 3, true error 0": 0.935,
+   "margin 3, true error 1": 0.7366666666666667,
+   "margin 3, true error 2": 0.3433333333333333,
+   "margin 3.5, true error 0": 0.9866666666666667,
+   "margin 3.5, true error 1": 0.9016666666666666,
+   "margin 3.5, true error 2": 0.5283333333333333,
+   "margin 5, true error 0": 1.0,
+   "margin 5, true error 1": 0.9966666666666667,
+   "margin 5, true error 2": 0.9716666666666667
+  },
+  "150 runs, 150 donors, spread x1.25": {
+   "se": 0.010932901104551942,
+   "margin 3, true error 0": 0.7283333333333334,
+   "margin 3, true error 1": 0.5566666666666666,
+   "margin 3, true error 2": 0.25333333333333335,
+   "margin 3.5, true error 0": 0.8916666666666667,
+   "margin 3.5, true error 1": 0.735,
+   "margin 3.5, true error 2": 0.4083333333333333,
+   "margin 5, true error 0": 0.995,
+   "margin 5, true error 1": 0.9816666666666667,
+   "margin 5, true error 2": 0.8816666666666667
+  },
+  "150 runs, 150 donors, spread x1.5": {
+   "se": 0.01311948132546233,
+   "margin 3, true error 0": 0.4483333333333333,
+   "margin 3, true error 1": 0.35833333333333334,
+   "margin 3, true error 2": 0.19333333333333333,
+   "margin 3.5, true error 0": 0.695,
+   "margin 3.5, true error 1": 0.5683333333333334,
+   "margin 3.5, true error 2": 0.34,
+   "margin 5, true error 0": 0.9766666666666667,
+   "margin 5, true error 1": 0.93,
+   "margin 5, true error 2": 0.7383333333333333
+  },
+  "200 runs, 200 donors, spread x1": {
+   "se": 0.007574532766088016,
+   "margin 3, true error 0": 0.98,
+   "margin 3, true error 1": 0.8483333333333334,
+   "margin 3, true error 2": 0.39,
+   "margin 3.5, true error 0": 0.9966666666666667,
+   "margin 3.5, true error 1": 0.9616666666666667,
+   "margin 3.5, true error 2": 0.6716666666666666,
+   "margin 5, true error 0": 1.0,
+   "margin 5, true error 1": 1.0,
+   "margin 5, true error 2": 0.9933333333333333
+  },
+  "200 runs, 200 donors, spread x1.25": {
+   "se": 0.009468165957610021,
+   "margin 3, true error 0": 0.88,
+   "margin 3, true error 1": 0.71,
+   "margin 3, true error 2": 0.28833333333333333,
+   "margin 3.5, true error 0": 0.97,
+   "margin 3.5, true error 1": 0.8466666666666667,
+   "margin 3.5, true error 2": 0.5133333333333333,
+   "margin 5, true error 0": 1.0,
+   "margin 5, true error 1": 0.9966666666666667,
+   "margin 5, true error 2": 0.9416666666666667
+  },
+  "200 runs, 200 donors, spread x1.5": {
+   "se": 0.011361799149132023,
+   "margin 3, true error 0": 0.6933333333333334,
+   "margin 3, true error 1": 0.5583333333333333,
+   "margin 3, true error 2": 0.23,
+   "margin 3.5, true error 0": 0.8633333333333333,
+   "margin 3.5, true error 1": 0.7166666666666667,
+   "margin 3.5, true error 2": 0.39,
+   "margin 5, true error 0": 0.9966666666666667,
+   "margin 5, true error 1": 0.9766666666666667,
+   "margin 5, true error 2": 0.8483333333333334
+  }
+ },
+ "type1": {
+  "150 runs, 50 donors": {
+   "planned": 0.049,
+   "ordinary_t": 0.19233333333333333
+  },
+  "200 runs, 200 donors": {
+   "planned": 0.051333333333333335,
+   "ordinary_t": 0.11
+  }
+ },
+ "margin": {
+  "lead_of_best_design": {
+   "heavy load / frequent crashes": 0.16968749999999988,
+   "heavy load / rare crashes": 0.01403125000000005,
+   "light load / frequent crashes": 0.275,
+   "light load / rare crashes": 0.07933333333333326
+  },
+  "smallest_lead_when_designs_differ": 0.07933333333333326,
+  "all_designs_close": [
+   "heavy load / rare crashes"
+  ]
+ },
+ "bias": {
+  "run_sd": 0.07922653196720861,
+  "worst 1% of runs dropped": 0.0021328856528049106,
+  "worst 2% of runs dropped": 0.003914286724641084,
+  "worst 5% of runs dropped": 0.008601135904376729,
+  "shift_per_failed_run_of_200": 0.005
+ },
+ "all three pass": {
+  "margin 3, no error": 0.9521039493333332,
+  "margin 3, 1 point": 0.627591168,
+  "margin 3, 2 points": 0.05887339140740741,
+  "margin 3, pilot errors unchanged": 0.2456192,
+  "margin 3.5, no error": 0.9913559813333332,
+  "margin 3.5, 1 point": 0.8914874785185186,
+  "margin 3.5, 2 points": 0.29741582222222224,
+  "margin 3.5, pilot errors unchanged": 0.5403428177777778,
+  "margin 5, no error": 1.0,
+  "margin 5, 1 point": 1.0,
+  "margin 5, 2 points": 0.9814468835555556,
+  "margin 5, pilot errors unchanged": 0.986
+ },
+ "failed runs": {
+  "0": 0.9966666666666667,
+  "1": 0.99,
+  "2": 0.9466666666666667,
+  "4": 0.62,
+  "7": 0.023333333333333334
+ }
+}
