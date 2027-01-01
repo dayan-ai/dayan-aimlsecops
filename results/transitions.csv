@@ -1,0 +1,13 @@
+withdrawn,valid,admission,commit,writes
+False,False,invalid,invalid,3089
+False,False,unknown,invalid,333
+False,False,unknown,unknown,1879
+False,False,unseen,unseen,657
+False,False,valid,invalid,1242
+False,True,unknown,unknown,3755
+False,True,unseen,unseen,942
+False,True,valid,valid,4903
+True,False,unknown,invalid,371
+True,False,unknown,unknown,1656
+True,False,unseen,unseen,460
+True,False,valid,invalid,2313

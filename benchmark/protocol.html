@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phase 2 · Delegated authorization under incomplete evidence</title>
+<style>
+body{margin:0 auto;max-width:960px;padding:36px 5vw 100px;background:#fbfaf5;color:#163747;font:17px/1.58 system-ui}*{box-sizing:border-box}
+h1,h2,h3{line-height:1.17;letter-spacing:-.028em}h1{font:normal clamp(33px,5vw,58px)/1.08 Georgia;margin:22px 0}h2{border-top:2px solid #163747;padding-top:18px;margin-top:48px;font-size:28px}h3{font-size:20px;margin-top:28px}small,nav,button,.sub{font:14px/1.55 system-ui}small{font-weight:bold;letter-spacing:.06em;color:#09685d}
+nav{display:flex;flex-wrap:wrap;gap:16px;align-items:center}a{color:#00665f;text-underline-offset:3px}button{background:#163747;color:white;border:0;border-radius:6px;padding:9px 15px;cursor:pointer}
+aside,.eq{margin:20px 0;padding:18px 22px;background:#e2f1ed;border-left:4px solid #147369} .eq{background:#edf1f5;border-color:#51718a;font:18px/1.7 Georgia;overflow-wrap:anywhere}table{border-collapse:collapse;font-size:15px;width:100%}td,th{text-align:left;vertical-align:top;padding:11px 9px;border-bottom:1px solid #c8d4d2}th{color:#fff;background:#163747}tr{break-inside:avoid}li{margin:8px 0}svg{width:100%;height:auto}figure{margin:22px 0}figcaption,.sub{color:#465e68;font-size:14px}code{font-size:.9em;overflow-wrap:anywhere}pre{overflow:auto;font-size:14px;background:#e9efee;padding:16px}summary{cursor:pointer}p{max-width:84ch}
+@media(max-width:620px){td,th{font-size:13px;padding:6px 4px}table{overflow-wrap:anywhere}.eq{font-size:16px}}@media print{body{background:white;padding:0;font-size:11pt}nav,button,details{display:none}th{color:black}h2,h3{break-after:avoid}figure,aside,.eq{break-inside:avoid}a{color:#163747}}
+</style>
+<small>AIMLSECOPS &nbsp; / &nbsp; PHASE 02 &nbsp; / &nbsp; PROTOCOL 1.0 &nbsp; / &nbsp; 1 JAN 2027</small>
+<h1>Verifying delegated AI actions under log loss while limiting identity linkage</h1>
+<p>Muhammad Dayan · Independent researcher · Lahore, Pakistan</p>
+<nav><a href="#questions">Questions</a><a href="#math">Model</a><a href="#arch">Architecture</a><a href="#study">Experiment</a><a href="#metrics">Metrics</a><a href="#stats">Analysis</a><a href="#checks">Tests</a><button onclick="window.print()">Print / PDF</button></nav>
+<aside><b>Decision to test.</b> Can an auditor determine whether an agent still had permission when its action became durable, while learning less about the same person’s unrelated activity? Compare evidence exports under a fixed byte cap, using the same underlying actions and losses. The unit of analysis is a committed effect.</aside>
+<p class="sub">Design specification for a zero-fee, local, synthetic study. This is an internal protocol, not a registered study or a results paper. All numerical cutoffs below are proposed design decisions. They have no empirical standing yet.</p>
+<h2 id="questions">01 &nbsp; Questions and falsifiable predictions</h2>
+<table><tr><th>Question</th><th>Alternative hypothesis</th><th>Null and decision threshold</th></tr>
+<tr><td><b>RQ1</b> Does an action’s commit time matter after a grant changes?</td><td><b>H1.</b> Using commit instead of admission reduces false validations by more than 5 percentage points among actions authorized at admission and revoked before or at commit.</td><td>H₀₁ · FV(admission) − FV(commit) ≤ 0.05. Use identical evidence and policy with the stable-alias verifier. This is a policy sanity check.</td></tr>
+<tr><td><b>RQ2</b> Can case-scoped aliases protect identity without a material loss of audit support?</td><td><b>H2, primary.</b> Compared with stable aliases, scoped aliases reduce linkage AUC by more than 0.05 and lose less than 0.02 in supported coverage.</td><td>H₀₂ · AUC(stable) − AUC(scoped) ≤ 0.05 <b>or</b> SC(scoped) − SC(stable) ≤ −0.02. Both conditions must clear their margins.</td></tr>
+<tr><td><b>RQ3</b> Does loss concentrated at one service change what an auditor can establish?</td><td><b>H3.</b> Losing a contiguous block of authority records reduces scoped supported coverage by more than 3 points compared with uniform loss of the same record count.</td><td>H₀₃ · SC(uniform) − SC(authority burst) ≤ 0.03. A reversed effect is possible when dependencies are shared.</td></tr>
+<tr><td><b>RQ4</b> Which evidence fits each budget?</td><td><b>H4.</b> A 50% export budget retains scoped coverage within 5 points of the full scoped export at matched pre-export loss.</td><td>H₀₄ · SC(50%) − SC(100%) ≤ −0.05. Also report the entire cost curve even if H4 fails.</td></tr></table>
+<p>Margins express practical targets chosen before outcome data. A 2-point coverage loss means up to two fewer supported answers per 100 effects. No universal threshold is asserted. RQ2 is the central contribution. Exact alias equality can make part of its contrast predictable by construction. The harder test is residual linkage when direct aliases are withheld, reported separately.</p>
+<h2 id="math">02 &nbsp; Formal model and decision rule</h2>
+<p>Each effect <i>e</i> has an initiating principal, actor, attempted operation and resource, submission time <i>a</i>, and durable commit position <i>t</i>. The simulator supplies a totally ordered event sequence. Ties use the ledger sequence number. An external packet with unresolved ordering returns unknown. A grant <i>g</i> contains issuer, holder, parent, permitted operation–resource pairs <i>S</i>, start <i>s</i>, exclusive expiry <i>x</i> and first irreversible revocation <i>r</i>. Set <i>r</i> to infinity only in the complete reference history if no revocation exists.</p>
+<div class="eq">Active(g,t) = 𝟙{s<sub>g</sub> ≤ t &lt; min(x<sub>g</sub>, r<sub>g</sub>)}<br>
+Y(e) = Bind(e,C) × ∏<sub>g ∈ C</sub> [Active(g,t) × 𝟙{op(e) ∈ S<sub>g</sub>}] × ∏<sub>(g,h) ∈ edges(C)</sub> Delegate(g,h)</div>
+<p><i>C</i> is the true root-to-leaf path used for this effect, with no repeated key. Bind requires the root issuer to match the principal, the leaf holder to match the actor and the leaf grant to be the one actually invoked. Delegate requires a parent–child link, child issuer equal to parent holder, child scope within parent scope, and child validity interval nested inside the parent interval. A root-only path has edge product 1. One revoked ancestor invalidates all descendants immediately. Another unused grant cannot rescue this invocation. The experiment assumes no alternative authorization, grace periods or retroactive changes.</p>
+<div class="eq">X<sub>m,b,l</sub> = Pack<sub>b</sub>(Transform<sub>m</sub>(Loss<sub>l</sub>(records)))<br>
+D(e,X) ∈ {valid, invalid, unknown} for an observed commit.</div>
+<ol>
+<li><b>Unseen.</b> A committed operation without a visible receipt has no reviewer verdict. Only the private scorer can identify it as unseen.</li>
+<li><b>Unknown.</b> Reject incomplete structural paths, untrusted bindings, unknown policy versions, contradictory records or indeterminate ordering. The software adapter must map missing required identifiers to this state before comparison.</li>
+<li><b>Invalid.</b> With a trustworthy complete binding, one proved scope, identity, interval or revocation violation suffices. A separate unknown status cannot undo that proof.</li>
+<li><b>Valid.</b> Require every predicate to pass plus positive evidence that each grant’s status history is complete through commit. A missing event is not proof that a grant was active. Otherwise return unknown.</li></ol>
+<p><b>Status evidence.</b> The authority emits a trusted per-grant snapshot containing an explicit earliest revocation or a no-revocation assertion through a stated sequence position. Drop the entire assertion on loss. Never retain a completeness flag after losing its corresponding status. This is a trust assumption about the source. The system does not independently detect a dishonest issuer.</p>
+<h3>Worked example</h3>
+<table><tr><th>Evidence for the same committed write</th><th>Verdict</th><th>Reason</th></tr>
+<tr><td>Approval 10:00, admission 10:01, withdrawal 10:02, commit 10:03</td><td>Invalid</td><td>Withdrawal precedes commit under the primary policy.</td></tr>
+<tr><td>Same history, but status ends at 10:01 with no recorded withdrawal</td><td>Unknown</td><td>The reviewer cannot establish validity at 10:03.</td></tr>
+<tr><td>Same export, but the hidden withdrawal is at 10:04</td><td>Unknown</td><td>The reference answer changes. The observations do not.</td></tr>
+<tr><td>Withdrawal at 10:04 with complete history through 10:04</td><td>Valid</td><td>All other predicates pass at 10:03.</td></tr></table>
+<h2 id="arch">03 &nbsp; Framework architecture</h2>
+<figure><svg role="img" aria-label="Data flow from agent simulation to isolated evidence scoring" width="720pt" height="426pt"
+ viewBox="0.00 0.00 720.22 425.72" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(9.36 416.36)">
+<title>arch</title>
+<!-- w -->
+<g id="node1" class="node">
+<title>w</title>
+<path fill="#163747" stroke="#b1cdc9" d="M489.5,-407C489.5,-407 322.5,-407 322.5,-407 316.5,-407 310.5,-401 310.5,-395 310.5,-395 310.5,-377 310.5,-377 310.5,-371 316.5,-365 322.5,-365 322.5,-365 489.5,-365 489.5,-365 495.5,-365 501.5,-371 501.5,-377 501.5,-377 501.5,-395 501.5,-395 501.5,-401 495.5,-407 489.5,-407"/>
+<text text-anchor="middle" x="406" y="-389.4" font-family="DejaVu Sans" font-size="12.00" fill="white">Scripted agent workflows</text>
+<text text-anchor="middle" x="406" y="-376.4" font-family="DejaVu Sans" font-size="12.00" fill="white">Independent scenario seeds</text>
+</g>
+<!-- a -->
+<g id="node2" class="node">
+<title>a</title>
+<path fill="#e5f3ee" stroke="#b1cdc9" d="M178,-334C178,-334 12,-334 12,-334 6,-334 0,-328 0,-322 0,-322 0,-304 0,-304 0,-298 6,-292 12,-292 12,-292 178,-292 178,-292 184,-292 190,-298 190,-304 190,-304 190,-322 190,-322 190,-328 184,-334 178,-334"/>
+<text text-anchor="middle" x="95" y="-316.4" font-family="DejaVu Sans" font-size="12.00">Authority service</text>
+<text text-anchor="middle" x="95" y="-303.4" font-family="DejaVu Sans" font-size="12.00">Grant chain + status history</text>
+</g>
+<!-- w&#45;&gt;a -->
+<g id="edge1" class="edge">
+<title>w&#45;&gt;a</title>
+<path fill="none" stroke="#52747d" d="M318.13,-364.94C277.89,-355.75 230.15,-344.85 189.17,-335.5"/>
+<polygon fill="#52747d" stroke="#52747d" points="189.5,-333.24 182.66,-334.01 188.49,-337.68 189.5,-333.24"/>
+</g>
+<!-- b -->
+<g id="node3" class="node">
+<title>b</title>
+<path fill="#e5f3ee" stroke="#b1cdc9" d="M394.5,-334C394.5,-334 219.5,-334 219.5,-334 213.5,-334 207.5,-328 207.5,-322 207.5,-322 207.5,-304 207.5,-304 207.5,-298 213.5,-292 219.5,-292 219.5,-292 394.5,-292 394.5,-292 400.5,-292 406.5,-298 406.5,-304 406.5,-304 406.5,-322 406.5,-322 406.5,-328 400.5,-334 394.5,-334"/>
+<text text-anchor="middle" x="307" y="-316.4" font-family="DejaVu Sans" font-size="12.00">Gateway</text>
+<text text-anchor="middle" x="307" y="-303.4" font-family="DejaVu Sans" font-size="12.00">Attempt + delegation binding</text>
+</g>
+<!-- w&#45;&gt;b -->
+<g id="edge2" class="edge">
+<title>w&#45;&gt;b</title>
+<path fill="none" stroke="#52747d" d="M377.9,-364.84C366.3,-356.52 352.75,-346.81 340.63,-338.12"/>
+<polygon fill="#52747d" stroke="#52747d" points="341.78,-336.15 335.17,-334.21 339.13,-339.84 341.78,-336.15"/>
+</g>
+<!-- c -->
+<g id="node4" class="node">
+<title>c</title>
+<path fill="#e5f3ee" stroke="#b1cdc9" d="M576,-334C576,-334 436,-334 436,-334 430,-334 424,-328 424,-322 424,-322 424,-304 424,-304 424,-298 430,-292 436,-292 436,-292 576,-292 576,-292 582,-292 588,-298 588,-304 588,-304 588,-322 588,-322 588,-328 582,-334 576,-334"/>
+<text text-anchor="middle" x="506" y="-316.4" font-family="DejaVu Sans" font-size="12.00">Tool adapter</text>
+<text text-anchor="middle" x="506" y="-303.4" font-family="DejaVu Sans" font-size="12.00">Durable commit receipt</text>
+</g>
+<!-- w&#45;&gt;c -->
+<g id="edge3" class="edge">
+<title>w&#45;&gt;c</title>
+<path fill="none" stroke="#52747d" d="M434.39,-364.84C446.11,-356.52 459.78,-346.81 472.03,-338.12"/>
+<polygon fill="#52747d" stroke="#52747d" points="473.56,-339.82 477.54,-334.21 470.92,-336.11 473.56,-339.82"/>
+</g>
+<!-- o -->
+<g id="node9" class="node">
+<title>o</title>
+<path fill="#fff0d7" stroke="#b1cdc9" d="M689.5,-188C689.5,-188 532.5,-188 532.5,-188 526.5,-188 520.5,-182 520.5,-176 520.5,-176 520.5,-158 520.5,-158 520.5,-152 526.5,-146 532.5,-146 532.5,-146 689.5,-146 689.5,-146 695.5,-146 701.5,-152 701.5,-158 701.5,-158 701.5,-176 701.5,-176 701.5,-182 695.5,-188 689.5,-188"/>
+<text text-anchor="middle" x="611" y="-170.4" font-family="DejaVu Sans" font-size="12.00">Private reference ledger</text>
+<text text-anchor="middle" x="611" y="-157.4" font-family="DejaVu Sans" font-size="12.00">All effects + identity labels</text>
+</g>
+<!-- w&#45;&gt;o -->
+<g id="edge10" class="edge">
+<title>w&#45;&gt;o</title>
+<path fill="none" stroke="#996020" stroke-dasharray="5,2" d="M501.6,-370C542.58,-361.52 584.03,-349.49 597,-334 629.72,-294.91 624.02,-230.96 617.3,-194.91"/>
+<polygon fill="#996020" stroke="#996020" points="619.44,-194.03 615.95,-188.09 614.98,-194.91 619.44,-194.03"/>
+</g>
+<!-- x -->
+<g id="node5" class="node">
+<title>x</title>
+<path fill="#e5f3ee" stroke="#b1cdc9" d="M413.5,-261C413.5,-261 214.5,-261 214.5,-261 208.5,-261 202.5,-255 202.5,-249 202.5,-249 202.5,-231 202.5,-231 202.5,-225 208.5,-219 214.5,-219 214.5,-219 413.5,-219 413.5,-219 419.5,-219 425.5,-225 425.5,-231 425.5,-231 425.5,-249 425.5,-249 425.5,-255 419.5,-261 413.5,-261"/>
+<text text-anchor="middle" x="314" y="-243.4" font-family="DejaVu Sans" font-size="12.00">Capture boundary</text>
+<text text-anchor="middle" x="314" y="-230.4" font-family="DejaVu Sans" font-size="12.00">Missing records + source outages</text>
+</g>
+<!-- a&#45;&gt;x -->
+<g id="edge4" class="edge">
+<title>a&#45;&gt;x</title>
+<path fill="none" stroke="#52747d" d="M156.88,-291.94C184.63,-282.94 217.45,-272.3 245.9,-263.08"/>
+<polygon fill="#52747d" stroke="#52747d" points="246.79,-265.18 252.27,-261.01 245.39,-260.85 246.79,-265.18"/>
+</g>
+<!-- b&#45;&gt;x -->
+<g id="edge5" class="edge">
+<title>b&#45;&gt;x</title>
+<path fill="none" stroke="#52747d" d="M308.99,-291.84C309.72,-284.41 310.56,-275.87 311.34,-267.94"/>
+<polygon fill="#52747d" stroke="#52747d" points="313.61,-268.14 311.98,-261.45 309.08,-267.7 313.61,-268.14"/>
+</g>
+<!-- c&#45;&gt;x -->
+<g id="edge6" class="edge">
+<title>c&#45;&gt;x</title>
+<path fill="none" stroke="#52747d" d="M451.75,-291.94C427.62,-283.02 399.13,-272.48 374.33,-263.31"/>
+<polygon fill="#52747d" stroke="#52747d" points="375,-261.13 368.12,-261.01 373.42,-265.4 375,-261.13"/>
+</g>
+<!-- e -->
+<g id="node6" class="node">
+<title>e</title>
+<path fill="#e5f3ee" stroke="#b1cdc9" d="M386.5,-188C386.5,-188 245.5,-188 245.5,-188 239.5,-188 233.5,-182 233.5,-176 233.5,-176 233.5,-158 233.5,-158 233.5,-152 239.5,-146 245.5,-146 245.5,-146 386.5,-146 386.5,-146 392.5,-146 398.5,-152 398.5,-158 398.5,-158 398.5,-176 398.5,-176 398.5,-182 392.5,-188 386.5,-188"/>
+<text text-anchor="middle" x="316" y="-170.4" font-family="DejaVu Sans" font-size="12.00">Export service</text>
+<text text-anchor="middle" x="316" y="-157.4" font-family="DejaVu Sans" font-size="12.00">Case aliases + byte cap</text>
+</g>
+<!-- x&#45;&gt;e -->
+<g id="edge7" class="edge">
+<title>x&#45;&gt;e</title>
+<path fill="none" stroke="#52747d" d="M314.57,-218.84C314.77,-211.56 315.01,-203.21 315.23,-195.41"/>
+<polygon fill="#52747d" stroke="#52747d" points="317.51,-195.01 315.42,-188.45 312.97,-194.89 317.51,-195.01"/>
+</g>
+<!-- v -->
+<g id="node7" class="node">
+<title>v</title>
+<path fill="#dbeafa" stroke="#b1cdc9" d="M387,-115C387,-115 245,-115 245,-115 239,-115 233,-109 233,-103 233,-103 233,-85 233,-85 233,-79 239,-73 245,-73 245,-73 387,-73 387,-73 393,-73 399,-79 399,-85 399,-85 399,-103 399,-103 399,-109 393,-115 387,-115"/>
+<text text-anchor="middle" x="316" y="-97.4" font-family="DejaVu Sans" font-size="12.00">External reviewer</text>
+<text text-anchor="middle" x="316" y="-84.4" font-family="DejaVu Sans" font-size="12.00">Valid / invalid / unknown</text>
+</g>
+<!-- e&#45;&gt;v -->
+<g id="edge8" class="edge">
+<title>e&#45;&gt;v</title>
+<path fill="none" stroke="#52747d" d="M316,-145.84C316,-138.56 316,-130.21 316,-122.41"/>
+<polygon fill="#52747d" stroke="#52747d" points="318.28,-121.95 316,-115.45 313.73,-121.95 318.28,-121.95"/>
+</g>
+<!-- p -->
+<g id="node8" class="node">
+<title>p</title>
+<path fill="#dbeafa" stroke="#b1cdc9" d="M558,-115C558,-115 428,-115 428,-115 422,-115 416,-109 416,-103 416,-103 416,-85 416,-85 416,-79 422,-73 428,-73 428,-73 558,-73 558,-73 564,-73 570,-79 570,-85 570,-85 570,-103 570,-103 570,-109 564,-115 558,-115"/>
+<text text-anchor="middle" x="493" y="-97.4" font-family="DejaVu Sans" font-size="12.00">Linkage evaluator</text>
+<text text-anchor="middle" x="493" y="-84.4" font-family="DejaVu Sans" font-size="12.00">Same customer score</text>
+</g>
+<!-- e&#45;&gt;p -->
+<g id="edge9" class="edge">
+<title>e&#45;&gt;p</title>
+<path fill="none" stroke="#52747d" d="M366.25,-145.84C388.2,-137.04 414.04,-126.67 436.65,-117.6"/>
+<polygon fill="#52747d" stroke="#52747d" points="437.75,-119.61 442.93,-115.08 436.05,-115.39 437.75,-119.61"/>
+</g>
+<!-- z -->
+<g id="node10" class="node">
+<title>z</title>
+<path fill="#163747" stroke="#b1cdc9" d="M590,-42C590,-42 396,-42 396,-42 390,-42 384,-36 384,-30 384,-30 384,-12 384,-12 384,-6 390,0 396,0 396,0 590,0 590,0 596,0 602,-6 602,-12 602,-12 602,-30 602,-30 602,-36 596,-42 590,-42"/>
+<text text-anchor="middle" x="493" y="-24.4" font-family="DejaVu Sans" font-size="12.00" fill="white">Isolated scorer</text>
+<text text-anchor="middle" x="493" y="-11.4" font-family="DejaVu Sans" font-size="12.00" fill="white">Coverage · errors · privacy · cost</text>
+</g>
+<!-- v&#45;&gt;z -->
+<g id="edge11" class="edge">
+<title>v&#45;&gt;z</title>
+<path fill="none" stroke="#52747d" d="M366.25,-72.84C388.2,-64.04 414.04,-53.67 436.65,-44.6"/>
+<polygon fill="#52747d" stroke="#52747d" points="437.75,-46.61 442.93,-42.08 436.05,-42.39 437.75,-46.61"/>
+</g>
+<!-- p&#45;&gt;z -->
+<g id="edge12" class="edge">
+<title>p&#45;&gt;z</title>
+<path fill="none" stroke="#52747d" d="M493,-72.84C493,-65.56 493,-57.21 493,-49.41"/>
+<polygon fill="#52747d" stroke="#52747d" points="495.28,-48.95 493,-42.45 490.73,-48.95 495.28,-48.95"/>
+</g>
+<!-- o&#45;&gt;z -->
+<g id="edge13" class="edge">
+<title>o&#45;&gt;z</title>
+<path fill="none" stroke="#996020" stroke-dasharray="5,2" d="M608.22,-145.89C604.54,-125.6 596.36,-94.32 579,-73 570.15,-62.13 558.32,-53.04 546.27,-45.69"/>
+<polygon fill="#996020" stroke="#996020" points="547.11,-43.54 540.35,-42.22 544.81,-47.47 547.11,-43.54"/>
+</g>
+</g>
+</svg>
+<figcaption>Solid lines show evidence available to the experiment. The dashed path carries ground truth only to the scorer. A linkability model receives pairs of released cases. Test identity labels remain private.</figcaption></figure>
+<table><tr><th>Component</th><th>Contract and boundary</th></tr>
+<tr><td>Workflow runner</td><td>Generates scripted multi-agent calls, retries, handoffs, concurrent grants and durable outcomes. The model is a workflow simulator. No live customer data, paid APIs or real transactions.</td></tr>
+<tr><td>Private reference ledger</td><td>Replay the complete ordered event stream through an independent state machine. Maintain active scopes and descendant state at each commit. Save principal labels, true grant, outcome and effect ID. Never call the packet verifier to label data.</td></tr>
+<tr><td>Authority service</td><td>Produces grants, effective policy version, revocation events and status snapshots. Store issuer and holder separately. The requesting principal is identified by the trusted case record.</td></tr>
+<tr><td>Gateway and tool</td><td>Gateway binds case, attempt, actor, leaf and admission to an operation. Tool independently emits effect ID, attempt, resource, operation, outcome and durable commit order. A retry that writes twice yields two effects. Failed attempts remain context only.</td></tr>
+<tr><td>Capture and loss</td><td>Persist source, sequence and typed records. Apply one reusable deletion mask before export, preserving a private manifest. Use identical masks across methods. Rebuild derived fields only from surviving records.</td></tr>
+<tr><td>Exporter</td><td>Build aliases, equality facts and budgeted packets inside the trusted boundary. Keep alias maps private. Preserve order within a case. Never include oracle labels, ground-truth filenames or raw principal IDs.</td></tr>
+<tr><td>Reviewer</td><td>Validate types, deduplicate identical receipts, flag conflicting duplicates, reconstruct only explicit edges and evaluate the decision rule. Emit effect alias, verdict, evidence IDs, reason and policy version.</td></tr>
+<tr><td>Privacy evaluator</td><td>Build pair features solely from exports. Learn on development pairs with labels released by the scorer. Freeze the model and threshold before test. Test outputs contain scores only.</td></tr>
+<tr><td>Isolated scorer</td><td>Rejoin blinded effects using the private map, verify cited evidence independently, compute denominators from all true commits and save paired results. The reviewer never reads the loss manifest or the ground truth.</td></tr></table>
+<p><b>Required run files.</b> Private <code>events.jsonl</code>, <code>oracle.jsonl</code>, <code>mask.jsonl</code> and <code>alias_map.jsonl</code>. Reviewer-visible <code>export.jsonl</code> and fixed policy definitions. Outputs <code>verdicts.jsonl</code>, <code>pair_scores.csv</code>, <code>metrics.csv</code> and a manifest containing seeds, versions, configuration and exclusions. Keep raw and exported directories separate.</p>
+<h2 id="study">04 &nbsp; Matched experiment</h2>
+<h3>Population and split</h3>
+<p>Plan 100 independent synthetic cohorts of 20 principals each. Generate 16 cases per principal for 32,000 planned cases. Each has at least one committed effect. Seeds 270101–270200 identify cohorts in order. Use the first 20 for development, next 20 for calibration, final 60 for testing. All principals, case IDs and alias maps are split by cohort before fitting. A separate 10-cohort transfer exercise with seeds 270201–270210 uses a third workflow family, held out from all tuning. This is a planning target, not a power calculation.</p>
+<p>Alternate synthetic document writes and calendar updates within each customer. Hold out inventory updates implemented through a second adapter. For each main workflow, assign eight cases per customer, one each for normal completion, parent withdrawal between admission and commit, leaf expiry, revocation after commit, out-of-scope invocation, wrong actor, a retry spanning withdrawal and an overlapping unrelated grant. Use a balanced rotation of 1, 2 and 4 grants per chain. Parent withdrawal uses depth 2 or 4. Retry cases have two durable effects. Keep concurrent episodes in separate case envelopes. Use four reusable input templates twice per workflow per customer, permuted across customers and scenarios. Reuse templates within a customer for the matched-input diagnostic.</p>
+<h3>Comparators and privacy treatments</h3>
+<table><tr><th>ID</th><th>Implementation to compare</th></tr>
+<tr><td>B0</td><td>Time correlation. Within a workflow, choose the latest same-actor, same-operation admission in the preceding 10 sequence positions. Abstain on a tie or no candidate. Ignore explicit attempt links for selection. Score unsupported matches separately.</td></tr>
+<tr><td>B1</td><td>Explicit attempt and grant binding checked at admission. All other evidence requirements match B2. Used to expose the admission–commit gap.</td></tr>
+<tr><td>B2</td><td>Evidence-required commit verification with persistent principal, holder and resource aliases across the cohort. Event and grant identifiers are case-specific. This is the primary comparator.</td></tr>
+<tr><td>M1</td><td>Same verification with all identity-bearing aliases remapped independently per case. Preserve equality within case, including across retries. Use random collision-free lookup labels of fixed width, never customer-derived strings.</td></tr>
+<tr><td>M2</td><td>Export typed comparison facts for identity and scope in place of identifiers. Include pointers to surviving source records, order and status. Facts remain unknown when either input is missing. This arm trusts the exporter’s comparisons and is reported separately from independent reconstruction.</td></tr>
+<tr><td>Reference</td><td>Complete internal records with no loss or cap. Use only as a verification ceiling. All methods are study implementations inspired by Phase 1, with no claim to reproduce the original code.</td></tr></table>
+<h3>Loss and cost controls</h3>
+<p>Use loss rates 0%, 5%, 10% and 20% of pre-export record count, rounding down per cohort. At each positive rate compare a uniform sample without replacement, a contiguous interval in the global capture order and a contiguous authority-only interval. Select the starting position uniformly among feasible intervals. If too few authority rows exist, mark the pair infeasible. Separately remove one entire source at a time, reporting actual volume. The tool-outage arm should generate unseen effects. It is excluded from confirmatory comparisons.</p>
+<p>For a cohort with full pre-loss B2 export size F, set caps at 25%, 50%, 75% and 100% of F. Use compact UTF-8 JSON Lines, sorted keys, one LF per record, no compression. Count headers, mapping information released to the reviewer, shared dictionaries and padding if any. Private maps and ground truth are excluded and internal retention is reported separately. Use fixed-width aliases and equal field lengths for B2 and M1. This is a budget on <b>export size</b>. No claim is made about reducing internal storage.</p>
+<p>Pack records in a fixed public priority order. First reserve the schema header, then commit receipts, gateway bindings, grant edges, status snapshots and optional metadata. Within each class use the same seeded order for every arm, independent of labels. Skip records that do not fit. Include a sensitivity run that packs complete case bundles in the same seeded case order. Report actual bytes, since a shared cap need not imply equal consumption. If the header cannot fit, mark the arm infeasible. The packer cannot inspect legitimacy.</p>
+<p><b>Primary cell.</b> Use 10% uniform loss and the 100% cap for H1 and H2. H3 changes only the loss pattern. H4 changes only the cap. Use M1 for H3 and H4. Generate one fixed mask per condition per cohort using a documented seeded generator. Use matched draws across all arms. Analyze other cells and depth-specific interactions descriptively.</p>
+<h2 id="metrics">05 &nbsp; Evaluation metrics</h2>
+<p>Let N count all committed effects. Let N₁ and N₀ count genuinely valid and invalid effects. For each observed effect, the independent scorer checks whether cited fields actually establish the reported decision under the frozen policy. To prevent circular validation, use a separate evidence checklist and paired hidden histories. Unseen and unknown are mutually exclusive. An empty denominator produces NA and a reported count.</p>
+<table><tr><th>Metric</th><th>Exact calculation</th><th>Purpose</th></tr>
+<tr><td>Supported coverage, SC</td><td>Correct, evidence-supported definite verdicts / N</td><td>Primary utility. Unsupported correct guesses earn zero.</td></tr>
+<tr><td>False validation, FV</td><td>Invalid effects called valid / N₀</td><td>Missed violations. Also report among observed invalid effects.</td></tr>
+<tr><td>False accusation, FA</td><td>Valid effects called invalid / N₁</td><td>Wrongful violations. Also report among observed valid effects.</td></tr>
+<tr><td>Unknown and unseen</td><td>Unknown / N and unseen / N, separately</td><td>Separate evidence insufficiency from visibility loss.</td></tr>
+<tr><td>Selective error</td><td>Wrong definite verdicts / all definite verdicts</td><td>Detect apparent accuracy gains from abstention. Report definite count / N alongside.</td></tr>
+<tr><td>Unsupported matches</td><td>Correct definite verdicts with insufficient evidence / N</td><td>Quantifies lucky guesses.</td></tr>
+<tr><td>Grant attribution</td><td>Correctly bound leaf grants / N</td><td>Separates membership from validity. Mark unavailable for fact-only packets with no leaf ID.</td></tr>
+<tr><td>Privacy exposure</td><td>Pair ROC AUC and true-positive rate at a calibration target of 1% false positives</td><td>Higher values mean more linkage. Report achieved test false-positive rate.</td></tr>
+<tr><td>Cost</td><td>Export bytes / N, private retained bytes / N, verifier median and p95 milliseconds per observed effect</td><td>Measure on the same host after one warm-up and five timed repeats, excluding data generation and file I/O.</td></tr></table>
+<div class="eq">AUC = P(score<sub>same</sub> &gt; score<sub>different</sub>) + ½ P(equal scores)<br>
+Choose supported coverage as the objective under bytes ≤ B, AUC ≤ 0.60, FV ≤ 0.01 and FA ≤ 0.01.</div>
+<p>For the exploratory budget recommendation, apply these provisional gates to the upper confidence limits of AUC, FV and FA. Select the highest SC among eligible methods, breaking ties by fewer bytes. When none qualify, report no feasible configuration. Publish the nondominated alternatives for coverage, privacy, error and cost. A measured AUC near 0.5 does not prove anonymity.</p>
+<h3>Identity-linkage evaluation</h3>
+<p>Within each cohort, enumerate unordered pairs of distinct cases from the same workflow family. Label pairs privately using the true principal and input-template ID. Cross same/different principal with same/different template. Main comparison uses different templates only. Match each positive to one negative on workflow, template relation and time-gap quartile using a seeded draw without replacement. If a stratum lacks negatives, downsample positives and document exclusions. Repeat on same-template pairs. Do not allow a case to be paired with itself.</p>
+<p>Use one common pair list across B2 and M1. Suppress neither privacy failures nor missing cases. Report two views, the common visible pairs for the primary estimand and the entire scheduled sample with a fixed neutral score of 0.5 for pairs with a missing case. Report the visible-pair fraction. Do not treat an unobservable pair as privacy success. If either label class is absent, report an undefined AUC.</p>
+<p>Freeze a direct alias-overlap score and a regularized logistic model using alias equality, set overlap, record counts, timing differences, operation overlap, payload length and any released digest equality. Never pass raw case IDs or customer labels as features. Fit feature scaling on development only. Use L2 penalty, C = 1, maximum 1,000 iterations. Select the higher calibration AUC per arm, breaking ties in favor of the simpler overlap score. Lock score direction and the most permissive threshold achieving at most 1% calibration false positives. Record the empirical resolution and avoid a low-rate claim if fewer than 1,000 negative calibration pairs survive.</p>
+<p>Report an alias-blind model and remove timing, counts and digests individually to expose indirect linkage. Include customer-specific workflow preferences in a separate stress run. If pseudo-identities have no recurring behavioral features, describe chance-level linkage as a property of the simulator. These tests concern an honest-but-curious recipient with access to exports only.</p>
+<h2 id="stats">06 &nbsp; Analysis and stopping rules</h2>
+<ol>
+<li><b>Freeze before testing.</b> Use development simulations for invariants and calibration data for model choice. Estimate variability of paired cohort differences there. Before opening test labels, simulate power at the target margins plus 0.03 for H1, H2 privacy and H3, and zero true loss for H2 coverage and H4. Target 80% joint primary power. If insufficient, record a versioned amendment adding independent cohorts before test access, or explicitly report an exploratory study.</li>
+<li><b>Paired uncertainty.</b> Compute each contrast within cohort, then average over eligible test cohorts with equal weight. Resample entire cohorts with replacement 10,000 times with seed 270299, preserving every method, customer, retry and pair. Report percentile two-sided 95% intervals. Repeat with customer-level resampling inside cohorts as a sensitivity analysis, excluding self-pairs of repeated identities. Never use the number of pairs as the independent sample size.</li>
+<li><b>Decision rules.</b> For H2 both one-sided 95% lower bootstrap limits must exceed their respective margins. This intersection test is primary. H1, H3 and H4 are secondary, each requiring its one-sided 98.33% lower limit to exceed the signed margin under a Bonferroni family level of 0.05. Report raw contrasts and denominators whether or not a threshold is met. If fewer than 50 of 60 planned main test cohorts support a contrast, call it inconclusive. Analyze transfer results separately.</li>
+<li><b>Guard against selective reporting.</b> Report exclusions by arm, compare all-planned worst-case utility with complete-run estimates, and publish all matched cells. If H1 improves through extra abstentions alone, label it a coverage trade-off. If H2 succeeds only because stable IDs are directly exposed, describe the result as a control check. A finding of no gain remains reportable.</li>
+<li><b>Scope of the claim.</b> This study concerns historical permission under a declared ordering rule. It cannot infer human intent, moral responsibility, actual production prevalence, identity anonymity or enforcement against a dishonest authority. A prior joint benchmark would require reframing the contribution as replication or extension.</li>
+</ol>
+<h2 id="checks">07 &nbsp; Implementation handoff</h2>
+<p><b>Verified now.</b> The accompanying dependency-free Python reference evaluates one normalized evidence packet. It passed 20 deterministic cases including nested grants, expiry boundaries, ancestor revocation, unknown status, broken parent links, conflicts and missing receipts. Run with <code>python AIMLSecOps-Verifier.py</code> using Python 3.10 or newer. The code below is an identical copy.</p>
+<details><summary>Inspect reference verifier and boundary tests</summary><pre>&quot;&quot;&quot;Reference semantics for one observed durable effect. Python 3.10+.
+All assertions are trusted simulator inputs. No live authorization or identity service.
+&quot;&quot;&quot;
+from dataclasses import dataclass, replace
+from typing import Optional
+import unittest
+
+@dataclass(frozen=True)
+class Grant:
+    key: str
+    parent: Optional[str]
+    issuer: str
+    holder: str
+    scope: frozenset[str]
+    start: int
+    expiry: int
+    revoked: Optional[int]
+    history_through: Optional[int]
+
+@dataclass(frozen=True)
+class Packet:
+    principal: str
+    actor: str
+    operation: str
+    leaf: str
+    commit: Optional[int]
+    chain: tuple[Grant, ...]  # root to leaf
+    trusted_binding: bool = True
+    policy_known: bool = True
+    conflict: bool = False
+
+def audit(p: Optional[Packet]) -&gt; str:
+    if p is None:
+        return &#x27;unseen&#x27;
+    if (p.commit is None or not p.trusted_binding or not p.policy_known
+            or p.conflict or not p.chain):
+        return &#x27;unknown&#x27;
+    t, chain = p.commit, p.chain
+    if (chain[0].parent is not None or chain[-1].key != p.leaf or
+        len({g.key for g in chain}) != len(chain) or
+        any(y.parent != x.key for x,y in zip(chain,chain[1:]))):
+        return &#x27;unknown&#x27;
+    # A contradictory snapshot invalidates the packet before any negative finding.
+    if any(g.revoked is not None and g.history_through is not None
+           and g.revoked &gt; g.history_through for g in chain):
+        return &#x27;unknown&#x27;
+    if chain[0].issuer != p.principal or chain[-1].holder != p.actor:
+        return &#x27;invalid&#x27;
+    if any(y.issuer != x.holder or not y.scope &lt;= x.scope or y.start &lt; x.start
+           or y.expiry &gt; x.expiry for x,y in zip(chain,chain[1:])):
+        return &#x27;invalid&#x27;
+    for g in chain:
+        if (not g.start &lt;= t &lt; g.expiry or p.operation not in g.scope
+            or (g.revoked is not None and g.revoked &lt;= t)):
+            return &#x27;invalid&#x27;
+    # Missing status is never evidence of non-revocation.
+    if any(g.history_through is None or g.history_through &lt; t for g in chain):
+        return &#x27;unknown&#x27;
+    return &#x27;valid&#x27;
+
+class Checks(unittest.TestCase):
+    def test_contract(self):
+        g = Grant(&#x27;r&#x27;,None,&#x27;u&#x27;,&#x27;a&#x27;,frozenset([&#x27;write:X&#x27;]),1,10,None,10)
+        h = Grant(&#x27;s&#x27;,&#x27;r&#x27;,&#x27;a&#x27;,&#x27;b&#x27;,g.scope,2,9,None,10)
+        p = Packet(&#x27;u&#x27;,&#x27;b&#x27;,&#x27;write:X&#x27;,&#x27;s&#x27;,5,(g,h))
+        cases = [
+            (&#x27;valid&#x27;,p),(&#x27;unseen&#x27;,None),
+            (&#x27;invalid&#x27;,replace(p,commit=9)),
+            (&#x27;valid&#x27;,replace(p,commit=2)),
+            (&#x27;invalid&#x27;,replace(p,chain=(replace(g,revoked=5),h))),
+            (&#x27;valid&#x27;,replace(p,chain=(replace(g,revoked=6),h))),
+            (&#x27;unknown&#x27;,replace(p,chain=(h,))),
+            (&#x27;unknown&#x27;,replace(p,commit=None)),
+            (&#x27;unknown&#x27;,replace(p,chain=(replace(g,history_through=4),h))),
+            (&#x27;unknown&#x27;,replace(p,chain=(replace(g,history_through=None),h))),
+            (&#x27;invalid&#x27;,replace(p,actor=&#x27;c&#x27;)),
+            (&#x27;invalid&#x27;,replace(p,operation=&#x27;write:Y&#x27;)),
+            (&#x27;unknown&#x27;,replace(p,conflict=True)),
+            (&#x27;unknown&#x27;,replace(p,trusted_binding=False)),
+            (&#x27;unknown&#x27;,replace(p,policy_known=False)),
+            (&#x27;invalid&#x27;,replace(p,chain=(g,replace(h,expiry=11)))),
+            (&#x27;invalid&#x27;,replace(p,chain=(g,replace(h,issuer=&#x27;c&#x27;)))),
+            (&#x27;unknown&#x27;,replace(p,chain=(g,replace(h,parent=&#x27;missing&#x27;)))),
+            (&#x27;invalid&#x27;,replace(p,chain=(replace(g,revoked=4),replace(h,history_through=None)))),
+            (&#x27;unknown&#x27;,replace(p,chain=(replace(g,revoked=6,history_through=4),h))),
+        ]
+        for i,(expected,packet) in enumerate(cases,1):
+            with self.subTest(case=i):
+                self.assertEqual(audit(packet),expected)
+        print(len(cases),&#x27;reference cases checked&#x27;)
+
+if __name__ == &#x27;__main__&#x27;:
+    unittest.main()
+</pre></details>
+<p><b>Required before the main run.</b> Implement the independent ledger, workflow adapters, mask generator, budget packer, privacy evaluation and statistical pipeline. Confirm that exports for hidden-order twins are byte-identical, all full-evidence verdicts agree with the oracle, a missing status never creates a new positive assertion, no labels reach the reviewer, every measured cap holds and every committed effect has exactly one scored outcome. A failed invariant blocks interpretation of benchmark results until corrected and rerun.</p>
+<h3>Research lineage</h3>
+<p>Phase 1 register numbers identify design influences. These links support conceptual comparisons. The thresholds, sample plan and implementation decisions in this protocol are proposals by the project, not published values from those papers.</p>
+<ul><li><a href="https://arxiv.org/abs/2606.09692">[3] Observability for Delegated Execution in Agentic AI Systems</a></li><li><a href="https://arxiv.org/abs/2612.02531">[16] Forensic Answerability: When Do AI Agent Records Support a Claim?</a></li><li><a href="https://arxiv.org/abs/2611.20389">[18] Where the Evidence Lives: Measuring Privacy and Diagnosability of Exported AI-Agent Traces</a></li><li><a href="https://arxiv.org/abs/2612.23685">[28] When Redaction Breaks Debugging: Measuring and Mitigating Diagnostic Information Loss in LLM Agent Traces</a></li><li><a href="https://arxiv.org/abs/2611.41784">[14] Estimating the agent actions that no log recorded: six conditions for capture-recapture over incomplete logs</a></li><li><a href="https://arxiv.org/abs/2608.07899">[47] TelemetrySuffBench: Is Agent Telemetry Sufficient for Failure-Origin Diagnosis?</a></li><li><a href="https://arxiv.org/abs/2612.32947">[57] Blame Laundering: Log Deletion Attacks on Multi-Agent Failure Attribution</a></li><li><a href="https://arxiv.org/abs/2611.23346">[44] Securing and Auditing Long-Horizon LLM Agents: State-Transfer Auditing and Controls in the Agent Harness</a></li><li><a href="https://arxiv.org/abs/2608.28542">[6] Offline-Verifiable Accountability for Cross-Organization Agent Messaging: A Preserved Evidence-Bundle Approach</a></li><li><a href="https://arxiv.org/abs/2607.00941">[4] From Runtime Records to Legal Findings: An Evidentiary-Adequacy Criterion for Agentic AI Oversight</a></li><li><a href="https://arxiv.org/abs/2610.09581">[2] Correct Answers, Unsupported Findings: Evidence Binding in Forensic Reconstruction of LLM Agent Logs</a></li></ul>
+<p class="sub">Research integrity · AI assistance was used to draft the design and reference code. The researcher must verify the implementation and results and document substantial AI assistance in the eventual manuscript. No institutional affiliation, external dataset or production deployment is assumed.</p>
+</html>

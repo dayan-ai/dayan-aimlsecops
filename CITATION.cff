@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite the linked preprint when using this benchmark."
+type: software
+title: "AIMLSecOps synthetic audit benchmark"
+authors:
+  - family-names: Dayan
+    given-names: Muhammad
+repository-code: "https://github.com/dayan-ai/dayan-aimlsecops"
+url: "https://dayan-aimlsecops.vercel.app/"
+preferred-citation:
+  type: unpublished
+  authors:
+    - family-names: Dayan
+      given-names: Muhammad
+  title: "Auditing delegated AI agent writes under record loss and export limits"
+  year: 2027
+  url: "https://dayan-aimlsecops.vercel.app/dayan.pdf"
+  notes: "Self-published preprint v1. Not peer reviewed."

@@ -1,0 +1,26 @@
+{
+  "status": "Planning approximation only. Inspect zero-variance endpoints before test.",
+  "draws": 5000,
+  "contrasts": [
+    "H1",
+    "H2 privacy",
+    "H2 coverage",
+    "H3",
+    "H4"
+  ],
+  "calibration_sd": [
+    0.055161246884880485,
+    0.016305758841350524,
+    0.0,
+    0.017589001377585064,
+    0.023825565467592846
+  ],
+  "approx_power": [
+    0.9778,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "joint_primary": 1.0
+}

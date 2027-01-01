@@ -1,0 +1,124 @@
+{
+  "time_utc": "2027-01-01T00:17:45.396817+00:00",
+  "stage": "After calibration, before test",
+  "type": "Local record only. No external preregistration.",
+  "sha256": {
+    "dashboard.py": "2d83e01edbfb2adeae8d79b407de7c74b92f948730bc816ede91e3028b519e63",
+    "privacy.py": "ec82cc0cf46bfaf947b53e242a8492d45487ea5a27f006036f9456c217d1e081",
+    "review.py": "76ded987de8524cd3eef912c789e264df5ba245ee2fdad5fa2d49d9fa2a06458",
+    "run.py": "8cfa702ce91b5fea2ca26f4da655bf76f4627d323b01de469afd3908d264fd84",
+    "scoring.py": "dff98bf8f0e27202805a38954504b4945fd70a15b698954377b5afec812b241b",
+    "simulation.py": "f538c1d01c7772b5b124c08ed1e7a9bebec902b418883854d2de879e47b7d433",
+    "test_framework.py": "2bf0490661ac0d91b12130e44c6d6a7ab786304afa8f90aa8126483e1a20a7b5",
+    "verifier.py": "24ca42c60f0bf431725142dc2e97568b6b89c20cd618320a721feb535340c2e1",
+    "calibration/lock.json": "f16fd7bae13f11f126aa86ea20197cf9755d195a24ce535acc0fc02ddac7c4cd",
+    "calibration/power.json": "99dac1fc057c71152f0fa5190e4cc7c8404878dfe5c5e05345b0159c7600fbd1",
+    "calibration/metrics.csv": "18dcdb763716512b5030e6cd704530cdec4d1888d463f89450069f2e5e61a89b",
+    "protocol.html": "d0d750635312b91eea901032a96ca1a206c0432b4384bdbdd8cc2bb2dd3ae01c",
+    "source_manifest.txt": "d89df9a35a84ba4b43c0947572fa00cf1fdcf17ee2040efe8da67a13926b847b",
+    "audit/freeze.py": "00aa05eab3d22a08d243ee6884d5674749baf64c3411d89f4fe061cf176300e7"
+  },
+  "assumed_alternatives": [
+    0.08,
+    0.08,
+    0,
+    0.06,
+    0
+  ],
+  "power_screen": {
+    "status": "Planning approximation only. Inspect zero-variance endpoints before test.",
+    "draws": 5000,
+    "contrasts": [
+      "H1",
+      "H2 privacy",
+      "H2 coverage",
+      "H3",
+      "H4"
+    ],
+    "calibration_sd": [
+      0.055161246884880485,
+      0.016305758841350524,
+      0.0,
+      0.017589001377585064,
+      0.023825565467592846
+    ],
+    "approx_power": [
+      0.9778,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "joint_primary": 1.0
+  },
+  "power_sensitivity": [
+    {
+      "sd": 0.01,
+      "privacy": 1.0,
+      "coverage": 1.0,
+      "joint_lower_bound": 1.0
+    },
+    {
+      "sd": 0.03,
+      "privacy": 0.9999999994733382,
+      "coverage": 0.9997835129934279,
+      "joint_lower_bound": 0.9997835124667662
+    },
+    {
+      "sd": 0.05,
+      "privacy": 0.9986621356142871,
+      "coverage": 0.9269620948715477,
+      "joint_lower_bound": 0.9256242304858349
+    },
+    {
+      "sd": 0.075,
+      "privacy": 0.9269620948715477,
+      "coverage": 0.6630266093553681,
+      "joint_lower_bound": 0.5899887042269158
+    },
+    {
+      "sd": 0.1,
+      "privacy": 0.7514109135034037,
+      "coverage": 0.4618951907081521,
+      "joint_lower_bound": 0.21330610421155582
+    },
+    {
+      "sd": 0.15,
+      "privacy": 0.46189519070815216,
+      "coverage": 0.2702496696493958,
+      "joint_lower_bound": 0
+    }
+  ],
+  "decision": "Proceed with 60 main test cohorts. The 80% planning gate clears under the scripted design. Equal supported coverage is enforced by construction and is a software invariant, not independent evidence of general noninferiority. H2 is a synthetic control. No claims of real-world power.",
+  "primary": "10% uniform loss, 100% export cap, priority packing. Joint H2 requires lower 95% one-sided limits above 0.05 for B2 minus M1 AUC and above -0.02 for M1 minus B2 supported coverage.",
+  "secondary": "One-sided alpha 0.05/3. H1 B1 minus B2 false validation given withdrawal >0.05. H3 M1 random minus authority-burst coverage >0.03. H4 M1 half minus full cap coverage >-0.05.",
+  "inference": "Equal cohort weights. 10000 paired cohort bootstrap draws, seed 270299. At least 50 eligible test cohorts. Two-sided percentile intervals descriptive. Retain all grid cells, report unsupported hypotheses.",
+  "sensitivity": "Supplementary 1000 replicates of principal resampling within fixed cohorts using pair multiplicity weights, excluding artificial duplicates. Focus primary B2 minus M1 AUC. Conditional on locked models. Also report blind AUC, packing effects, hidden receipts and H1 changes in abstention.",
+  "implementation": "Unmodified Phase 3. Calibration-selected primary model and threshold per export type frozen over all conditions. Gap strata are fixed bands. No transfer data used for tuning. Inventory is a separate synthetic scenario on the same adapter.",
+  "test": [
+    270141,
+    270200
+  ],
+  "transfer": [
+    270201,
+    270210
+  ],
+  "extra": "Transfer is descriptive. Timing is warmed batch time per visible write.",
+  "lock_arms": {
+    "B2": {
+      "model": "logistic",
+      "threshold": 0.011777644391447817,
+      "negatives": 19200
+    },
+    "M1": {
+      "model": "logistic",
+      "threshold": 0.5143622603388813,
+      "negatives": 19200
+    },
+    "M2": {
+      "model": "logistic",
+      "threshold": 0.5143126350817026,
+      "negatives": 19195
+    }
+  }
+}
