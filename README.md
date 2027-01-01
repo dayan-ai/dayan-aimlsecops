@@ -1,72 +1,133 @@
-# AIMLSecOps · Auditing delegated AI agent writes
+<div align="center">
 
-**Can an auditor establish that an agent still had permission when a write took effect?**
+# AIMLSecOps
 
-[Muhammad Dayan](https://dayan-aimlsecops.vercel.app/) · Independent Researcher · Lahore, Pakistan<br>
-[Interactive audit](https://dayan-aimlsecops.vercel.app/demo.html) · [Preprint PDF](dayan.pdf) · [Replication guide](REPLICATION.md) · [Results](results/frozen.csv) · [BibTeX](dayan.bib) · [Research collaboration](#research-collaboration)
+### Auditing delegated AI agent writes under record loss and export limits
 
-An assistant accepts a calendar request. The organizer withdraws permission before the calendar changes. Both the admission log and the write receipt show success. Which records would an investigator need to determine whether that update was authorized?
+**Muhammad Dayan** · Independent Researcher · Lahore, Pakistan
 
-This repository implements a **synthetic, retrospective audit benchmark**. It measures how much a reviewer can substantiate when parts of an event history disappear. It also measures how readily an observer can link exported cases to the same principal.
+[![Verify benchmark](https://github.com/dayan-ai/dayan-aimlsecops/actions/workflows/verify.yml/badge.svg)](https://github.com/dayan-ai/dayan-aimlsecops/actions/workflows/verify.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-306998)](requirements.txt)
+[![Preprint v1](https://img.shields.io/badge/Preprint-v1-006b6a)](https://dayan-aimlsecops.vercel.app/)
 
-## Reproduce the headline result
+**[Interactive audit](https://dayan-aimlsecops.vercel.app/demo.html)** · [Paper (PDF)](dayan.pdf) · [Replication guide](REPLICATION.md) · [Results](results/) · [Cite](#citation)
 
-From a clone of this repository, run the following with Python 3.12. This check uses only the standard library and needs no network access or API keys.
+</div>
+
+## Research question
+
+A calendar agent receives permission at tick 9. The organizer withdraws it at tick 12. The calendar changes at tick 14. If the system requires permission through the write, the original approval no longer justifies the action.
+
+**What evidence would let an independent reviewer establish that sequence?** Remove the withdrawal record and the same visible history could also describe a legitimate update. The [interactive audit](https://dayan-aimlsecops.vercel.app/demo.html) lets you switch between those histories and inspect what the reviewer can prove.
+
+This repository contains a controlled simulation of delegated authorization. It measures the proportion of committed writes that an auditor can substantiate, the errors introduced by checking permission too early, and the extent to which exported records link separate cases to one principal.
+
+## Main result
+
+With **10% of capture records removed uniformly at random**, the reviewer could substantiate **56.72% of writes** (95% cohort bootstrap interval 56.24–57.22%). The denominator includes writes whose receipts disappeared.
+
+| Outcome | Committed writes | Share |
+|:---|---:|---:|
+| Verdict supported by the surviving records | 12,251 | 56.72% |
+| Receipt present, evidence insufficient | 7,290 | 33.75% |
+| Receipt missing | 2,059 | 9.53% |
+| **Total** | **21,600** | **100%** |
+
+The reference condition uses case-specific identifiers, a full export budget and 60 held-out cohorts. Of 19,200 test cases, 2,400 produced a second write on retry. Counting only the 19,541 visible writes would raise apparent coverage to 62.69% without resolving another case.
+
+![Supported coverage versus record loss for uniform deletion, a contiguous authority gap and a contiguous global gap](results/loss.png)
+
+At 10% loss, each pattern removed **16,058 records**. A single gap in the time-ordered log left 89.70% of writes supported. Scattered deletion broke more histories because each verdict depended on several records. This ordering is specific to the simulator.
+
+[Explore the loss patterns](https://dayan-aimlsecops.vercel.app/demo.html#study) · [Inspect the ten measured settings](demo-data.json) · [Review the survival calculation](analysis/survival.py)
+
+## Reproduce the result
+
+Use Python 3.12. After cloning, this check runs offline with the standard library.
 
 ```sh
+git clone https://github.com/dayan-ai/dayan-aimlsecops.git
+cd dayan-aimlsecops
 python check.py
 ```
 
-The script regenerates the 60 main evaluation cohorts, simulates uniform loss of 10% of capture records, applies case-specific aliases and verifies these totals against replayed truth.
+Expected final line
 
-| Outcome | Writes | Share of all writes |
-|---|---:|---:|
-| Supported verdict | 12,251 | 56.72% |
-| Receipt visible, evidence insufficient | 7,290 | 33.75% |
-| Receipt missing | 2,059 | 9.53% |
+```text
+Supported coverage 56.72%
+```
 
-The denominator is **21,600 writes in 19,200 cases**. Each of 2,400 retry cases contributes a second write. Counting only visible receipts would inflate measured coverage to 62.69%.
+The check verifies program hashes, regenerates synthetic histories and compares the reviewer's output with complete event replay. It covers the reference condition only.
 
-![Coverage under uniform deletion, loss from the authority stream and loss of a contiguous block across all sources](results/loss.png)
+| Task | Entry point |
+|:---|:---|
+| Install dependencies and run the test suite | [Environment and tests](REPLICATION.md#environment) |
+| Reproduce all five methods, paired intervals and six figures | [Held-out replay](REPLICATION.md#held-out-replay) |
+| Inspect the protocol, model selection and original settings | [Protocol](benchmark/protocol.html) · [Local freeze](benchmark/freeze.json) · [Observer lock](benchmark/lock.json) |
+| Interpret metrics, seeds and split boundaries | [Data dictionary](REPLICATION.md#design-and-data-dictionary) |
 
-At 10% loss, the authority block preserved 83.15% coverage and the global block preserved 89.70%. Event order concentrates block damage in fewer histories. Only the authority block protects all receipts by design.
+<details>
+<summary><strong>Run the interactive demo locally</strong></summary>
 
-## What held up under testing?
+With Python 3.12 and Node.js installed, run these commands from the repository root.
 
-| Planned comparison | Result | Interpretation |
-|---|---|---|
-| H1 · Admission vs commitment | 2,313 of 4,800 post-withdrawal approvals corrected | Passed under a policy requiring authority through commitment |
-| H2 · Persistent vs case-specific IDs | Linkage AUC fell from 0.9978 to 0.5069 with equal support | Passed. Coverage equality is enforced in code. Both AUCs were 0.5069 without alias comparisons |
-| H3 · Uniform vs authority block | −26.43 percentage points | Prediction reversed |
-| H4 · Half vs full byte cap | −49.40 percentage points | Receipt-first packing missed the five-point tolerance |
+```sh
+python demo_data.py
+node build.mjs
+node test-demo.mjs
+python -m http.server --directory dist 8000
+```
 
-See [paired cohort estimates and confidence bounds](results/frozen.csv). Rate differences in the CSV are proportions. [The post hoc calculation](analysis/survival.py) predicts 56.61% support from required-record counts alone. This is one reason to avoid treating 56.72% as a forecast for real services.
+Open [localhost:8000/demo.html](http://localhost:8000/demo.html). The Python reviewer precomputes two histories with 64 evidence subsets each. The browser displays the corresponding verdicts. The Node test exercises the controls with a mock DOM.
 
-## How the benchmark works
+</details>
 
-1. [Generate](benchmark/simulation.py) a complete event history, replay authorization truth, then apply the same loss masks to competing exports.
-2. [Review](benchmark/review.py) surviving receipts, attempt bindings, grant chains and status evidence under five strategies. The reviewer has no access to private labels.
-3. [Score](benchmark/scoring.py) both the verdict and its cited evidence. A correct guess receives no support credit.
-4. [Measure linkage](benchmark/privacy.py) between pairs of cases, then [resample cohorts](analysis/analyze.py) to keep repeated observations together.
+## Experimental design
 
-The [replication guide](REPLICATION.md) covers all five methods, full runs, the data schema, tests, the six figures and the distinction between planned and exploratory analyses.
+The generator creates 32,000 synthetic cases across disjoint development, calibration and test populations. A separate inventory workflow adds 1,600 cases for a limited transfer check. It reuses the original adapter.
 
-## Research collaboration
+| Method | How a write is linked to authority | Evaluation time |
+|:---|:---|:---|
+| B0 | Latest compatible gateway event | Commitment |
+| B1 | Explicit attempt ID, persistent aliases | Admission |
+| B2 | Explicit attempt ID, persistent aliases | Commitment |
+| M1 | Explicit attempt ID, case-specific aliases | Commitment |
+| M2 | Comparisons supplied by a trusted exporter | Commitment |
 
-I welcome independent replication and feedback from researchers working on systems security, provenance, software testing and privacy. The most useful next experiment would test this contract against a second, independently implemented workflow.
+The [simulator](benchmark/simulation.py) produces a complete history and a separate export with missing records. The [reviewer](benchmark/review.py) sees only the export. The [scorer](benchmark/scoring.py) checks the verdict against replay and examines its cited evidence. A separate [linkage observer](benchmark/privacy.py) estimates whether two cases belong to the same principal.
 
-**Proposed study.** Run a sandboxed calendar adapter with an independent write inventory. Vary grant depth separately from scenario and compare scattered loss with naturally occurring outages. Measure supported, unknown and unseen writes at matched byte budgets. A particularly informative result would be a workload where the ordering of the loss patterns reverses.
+### Planned comparisons
 
-[Open a research discussion via GitHub Issues](https://github.com/dayan-ai/dayan-aimlsecops/issues/new). For replication differences, include the commit, Python version, seed, command, expected result and observed result. Please use synthetic examples only.
+| Hypothesis | Held-out finding | Decision |
+|:---|:---|:---|
+| H1 · Authorization timing | Among 4,800 writes following withdrawal, checking at commitment corrected 2,313 false approvals. | Met |
+| H2 · Cross-case linkage and coverage | Linkage AUC fell from 0.9978 to 0.5069. Coverage remained equal by construction. | Both criteria met |
+| H3 · Loss pattern | Uniform loss yielded 26.43 percentage points less coverage than a gap in the authority stream. | Direction reversed |
+| H4 · Export budget | Halving the receipt-first export budget reduced coverage by 49.40 percentage points. | Missed margin |
 
-## Status and attribution
+[Paired estimates and confidence bounds](results/frozen.csv) · [Cohort-level differences](results/paired_differences.csv) · [Sensitivity analyses](results/sensitivity.csv) · [Analysis code](analysis/analyze.py)
 
-[Auditing delegated AI agent writes under record loss and export limits](https://dayan-aimlsecops.vercel.app/) · Muhammad Dayan · Self-published preprint v1, 1 January 2027. Peer review and independent replication are outstanding. The PDF records availability at first release. This subsequent repository provides code and selected results.
+## Interpretation and limitations
 
-The agents are scripted. No customer data or production services were used. OpenAI ChatGPT developed the experimental design and code, ran analyses, prepared figures, searched the literature and drafted the manuscript under the author's direction. Deterministic code assigned verdicts. The synthetic identifiers provide no security guarantee. This software does not enforce access control.
+- **Audit scope.** The simulated tool has already written the change. The reviewer cannot prevent or undo it. Scripted agents use a shared clock and truthful assertions.
+- **Privacy.** Removing identifier comparisons yielded AUC 0.5069 for both representations. The measured benefit depends on the observer. Predictable synthetic aliases cannot protect real identities.
+- **Statistical scope.** The paired analysis resamples whole cohorts 10,000 times. The 16,800 main evaluation rows reuse the same cases. The local freeze has no external registration timestamp.
+- **Generality.** A post hoc record-survival calculation predicted 56.61% coverage. The close fit explains the simulator's behavior. Performance on independent operational traces remains unknown.
 
-Use [CITATION.cff](CITATION.cff) or [BibTeX](dayan.bib) for attribution. No reuse license has been selected. Please contact the author through an issue about permissions beyond applicable law and platform terms.
+## Independent replication and collaboration
 
-## Interactive replay
+**Would the loss-pattern result survive a different event order?** A useful replication would implement a second calendar adapter with an independent inventory of durable writes, vary delegation depth separately from scenario, and compare scattered loss with service outages at matched byte budgets.
 
-Run `python demo_data.py` to regenerate the ten coverage settings and both sets of 64 verdict pairs. Run `node build.mjs`, then run `node test-demo.mjs` to check the control logic with a mock DOM. Serve `dist/` with `python -m http.server --directory dist 8000` and open `http://localhost:8000/demo.html`. The browser displays precomputed reviewer outputs. No trace or user input is uploaded.
+Researchers in systems security, provenance, privacy and empirical software engineering are welcome to [propose a replication or report a discrepancy](https://github.com/dayan-ai/dayan-aimlsecops/issues/new). Include the commit, seed, environment, command and observed result. Please share only synthetic or appropriately cleared examples.
+
+## Citation
+
+Dayan, M. (2027). *Auditing delegated AI agent writes under record loss and export limits*. [Self-published preprint, version 1](https://dayan-aimlsecops.vercel.app/), 1 January 2027.
+
+[BibTeX](dayan.bib) · [Citation metadata](CITATION.cff)
+
+**Research status.** Peer review and independent replication remain outstanding. The manuscript describes availability on its release date. This repository subsequently made the code and selected results public.
+
+**Contributions and tools.** Muhammad Dayan defined the research objective and directed the project. OpenAI ChatGPT developed the experimental design and code, ran scripted analyses, prepared figures, searched the literature and drafted the paper under his direction. Deterministic software assigned the verdicts. The study used synthetic workflows and no customer data.
+
+**Reuse.** No repository-wide license has been selected. Please [open an issue](https://github.com/dayan-ai/dayan-aimlsecops/issues/new) to discuss permissions for reuse beyond applicable law and platform terms.
