@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can you prove it? · AIMLSecOps | Muhammad Dayan</title>
+<meta name="description" content="Remove one record from an AI calendar agent's history. See which verdicts survive, then explore 21,600 simulated writes.">
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 5vw 3rem;max-width:1060px;background:#f5f7fc;color:#132444;font:16px/1.52 system-ui,sans-serif}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,footer{padding:1.1rem 0;border-bottom:1px solid #ccd4e4;font-size:.92rem}footer{border-top:1px solid #ccd4e4;border-bottom:0;margin-top:2rem}a{color:#164cc9;text-underline-offset:4px}
+h1,h2{letter-spacing:-.045em;line-height:1.06;margin:.55rem 0 .9rem}h1{font-size:clamp(2.35rem,5vw,3.95rem);max-width:760px}h2{font-size:clamp(1.85rem,4vw,2.75rem)}p{margin:.7rem 0 1rem}section{margin-top:2.4rem}
+small,.note{font-size:.89rem;color:#465776}.label{font-size:.79rem;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:#164cc9}button,select{font:inherit;font-size:.94rem;background:white;border:1px solid #bbc7dc;padding:.64rem .78rem;color:inherit;border-radius:.55rem;min-height:44px;cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #da7100}button[aria-pressed=true],button.primary{background:#174ecb;border-color:#174ecb;color:white}.group{display:flex;gap:.42rem;flex-wrap:wrap}.group button{flex:auto}
+.box{background:white;border:1px solid #d2dbea;padding:clamp(.9rem,3vw,1.55rem);border-radius:1rem;margin:1rem 0}.compare{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}.verdict{padding:.95rem;background:#edf2fa;border-radius:.65rem}.verdict strong{display:block;font-size:clamp(1.26rem,3vw,1.75rem);text-transform:capitalize}.valid{color:#007258}.invalid{color:#ac3320}.unknown{color:#8d5000}.unseen{color:#45516b}
+#records{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1rem 0}#records button{text-align:left;display:flex;gap:10px;align-items:center;background:white;border-color:#cbd6e8;color:#182b50}#records button:before{content:'✓';color:white;background:#174ecb;width:1.4rem;flex:none;border-radius:50%;text-align:center}#records button[aria-pressed=false]{border-style:dashed;background:#f3f5fa;color:#58677e}#records button[aria-pressed=false]:before{content:'−';background:#66728a}
+#records button span{display:block;font-size:.82rem;color:#506382}.metric{font-size:clamp(2.4rem,6vw,4rem);font-weight:740;letter-spacing:-.05em;line-height:1.2}.bar{display:flex;height:22px;overflow:hidden;border-radius:5px;margin:.5rem 0}.key{display:inline-block;width:.75rem;height:.75rem;margin-right:.6rem;border-radius:2px}#legend .row{padding:.45rem 0;border-bottom:1px solid #e6eaf2}summary{cursor:pointer;color:#164cc9}code{font-size:.94em}#message{min-height:3em}select{max-width:100%}
+@media(max-width:590px){section{margin-top:1.6rem}#records{grid-template-columns:1fr}.verdict{padding:.7rem}.box{padding:.85rem}.compare{gap:.45rem}#message{min-height:0}.group button{padding:.6rem .45rem}#records button{padding:.5rem .75rem}header{font-size:.86rem}}
+</style></head>
+<body><header><b>AIMLSecOps</b><a href="./">Read the preprint</a></header>
+<main><section><div class="label">Interactive audit · synthetic cases</div>
+<h1>Was the AI agent still authorized?</h1>
+<p>A calendar agent gets permission at tick 9 and changes a meeting at tick 14. The rule requires permission through the write. When does the organizer withdraw it?</p>
+<div class="group" id="timing"><button data-case="0">Before · tick 12</button><button data-case="1">After · tick 19</button></div>
+<div class="box"><div aria-live="polite"><div class="compare"><div class="verdict"><small>At admission · 9</small><strong id="early"></strong></div><div class="verdict"><small>At write · 14</small><strong id="late"></strong></div></div>
+<p id="message"></p></div>
+<div class="row"><button class="primary" id="hide">Hide withdrawal record</button><button id="reset">Restore all</button></div>
+<p class="note">Tap a record to hide or restore it. Only checked records reach the reviewer.</p>
+<div id="records"></div>
+<details><summary>How are these verdicts calculated?</summary><p>Two two-grant calendar cases come from cohort 270141. Each has a receipt, a gateway entry, two grants and two status records. The original Python reviewer evaluates all 64 subsets of each case in advance. The page looks up the selected subset. The withdrawal time above is known to you even when the reviewer cannot see it.</p><p id="trace"></p></details></div></section>
+<section id="study"><div class="label">60 cohorts · 21,600 writes</div><h2>How much evidence survives?</h2>
+<p>Change the share of records removed, then compare scattered loss with a single gap in the log.</p>
+<div class="box"><label for="pattern">Loss pattern</label> <select id="pattern"><option value="random">Scattered at random</option><option value="burst">One continuous gap</option><option value="authority">Authority records only · one gap</option></select>
+<p class="note">Share of capture records removed</p>
+<div class="group" id="rates"><button>0%</button><button>5%</button><button>10%</button><button>20%</button></div>
+<div aria-live="polite"><p><span class="metric" id="pct"></span><br>of writes have a supported verdict</p><div class="bar" id="bar"></div><div id="legend"></div><p id="take"></p></div>
+<a id="csv" download="aimlsecops-coverage.csv">Download all 10 settings (CSV)</a></div>
+<p class="note">Precomputed from the same 19,200 synthetic test cases as the paper. Each of 2,400 retries adds a second write. The reviewer uses case-specific identifiers and the full export budget. Each setting uses a fixed loss mask per cohort. These results measure retrospective audit coverage, not live prevention.</p></section>
+<section><h2>Try a replication</h2><p>Would the result change if real outages were clustered by service? I welcome collaboration on an independent calendar adapter, controlled record loss or a second privacy evaluation.</p><a href="dayan.pdf">Download the paper</a> · <a href="dayan.bib">Cite this work</a></section></main>
+<footer><b>Muhammad Dayan</b><span>Independent Researcher · Preprint v1</span></footer>
+<script>
+const data=DEMO_PAYLOAD;
+const $=id=>document.getElementById(id),number=n=>n.toLocaleString('en-US');
+let variant=0,mask=63,rate=10;
+const names=['Root grant','Delegated grant','Gateway admission','Write receipt','Root status','Delegated status'];
+function audit(){
+ const v=data.variants[variant], [a,b]=v.outcomes[mask];
+ for(const [id,val] of [['early',a],['late',b]]){$(id).textContent=val;$(id).className=val}
+ for(const el of $('timing').children)el.setAttribute('aria-pressed',+el.dataset.case===variant);
+ $('message').textContent=!(mask&8)?'The receipt is missing. The reviewer cannot see this write.':(mask&7)!==7?'The reviewer sees a write but cannot bind it to a complete chain of authority.':!(mask&16)?'Both histories now look identical to the reviewer. Switch the withdrawal time above. Without root status, either verdict would be a guess.':b==='invalid'?'Permission ended before the write. The root status alone proves the violation once the path is established.':b==='unknown'?'The grant path is intact, but a missing status prevents a positive verdict.':'Permission was still active at tick 14. The later withdrawal does not change that verdict.';
+ $('hide').textContent=(mask&16)?'Hide withdrawal record':'Show withdrawal record';
+ $('trace').textContent='Case '+v.case+' · evidence mask '+mask+' of 63 · admission (B1) and commit (M1).';
+ const details=['Organizer delegates access','Worker delegates to the calendar agent','Attempt accepted at tick 9','Calendar updated at tick 14','Withdrawal at tick '+(variant?19:12)+', reported at 22','No withdrawal through tick 22'];
+ names.forEach((name,i)=>{const button=$('records').children[i];const on=!!(mask&(1<<i));button.setAttribute('aria-pressed',on);button.innerHTML='<div>'+name+'<span>'+(on?details[i]:'Hidden from reviewer')+'</span></div>'})
+}
+names.forEach((_,i)=>{let el=document.createElement('button');el.onclick=()=>{mask^=1<<i;audit()};$('records').append(el)});
+for(let el of $('timing').children)el.onclick=()=>{variant=+el.dataset.case;audit()};
+$('reset').onclick=()=>{mask=63;audit()};$('hide').onclick=()=>{mask^=16;audit()};audit();
+function study(){
+ for(let el of $('rates').children)el.setAttribute('aria-pressed',parseInt(el.textContent)===rate);
+ const kind=$('pattern').value,t=data.totals[rate?kind+rate:'none'];
+ $('pct').textContent=(100*t.supported/21600).toFixed(2)+'%';
+ $('bar').innerHTML='';$('legend').innerHTML='';
+ for(const [key,label,c] of [['supported','Supported','#164cc9'],['unknown','Unknown','#e6a23e'],['unseen','Unseen','#69768a']]){
+ $('bar').innerHTML+='<div style="width:'+100*t[key]/21600+'%;background:'+c+'"></div>';
+ $('legend').innerHTML+='<div class="row"><span><i class="key" style="background:'+c+'"></i>'+label+'</span><b>'+number(t[key])+'</b></div>'}
+ $('take').textContent=rate?number(t.removed)+' records removed. '+number(21600-t.supported)+' writes lack a supported verdict. '+(kind==='random'?'Try one continuous gap at the same loss rate.':kind==='burst'?'A gap leaves many other cases intact in this event order.':'Receipts survive because this gap affects only grant and status records.'):'All 21,600 writes can be checked with intact evidence in this simulation.';
+}
+$('pattern').onchange=study;for(let el of $('rates').children)el.onclick=()=>{rate=parseInt(el.textContent);study()};study();
+$('csv').href='data:text/csv;charset=utf-8,'+encodeURIComponent(['setting,records_removed,supported,unknown,unseen',...Object.entries(data.totals).map(([k,t])=>[k,t.removed,t.supported,t.unknown,t.unseen].join(','))].join('\n'));
+</script></body></html>

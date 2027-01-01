@@ -1,0 +1,588 @@
+{
+ "totals": {
+  "none": {
+   "supported": 21600,
+   "unknown": 0,
+   "unseen": 0,
+   "removed": 0
+  },
+  "random5": {
+   "supported": 16262,
+   "unknown": 4241,
+   "unseen": 1097,
+   "removed": 8018
+  },
+  "burst5": {
+   "supported": 20447,
+   "unknown": 96,
+   "unseen": 1057,
+   "removed": 8018
+  },
+  "authority5": {
+   "supported": 19762,
+   "unknown": 1838,
+   "unseen": 0,
+   "removed": 8018
+  },
+  "random10": {
+   "supported": 12251,
+   "unknown": 7290,
+   "unseen": 2059,
+   "removed": 16058
+  },
+  "burst10": {
+   "supported": 19375,
+   "unknown": 76,
+   "unseen": 2149,
+   "removed": 16058
+  },
+  "authority10": {
+   "supported": 17960,
+   "unknown": 3640,
+   "unseen": 0,
+   "removed": 16058
+  },
+  "random20": {
+   "supported": 6831,
+   "unknown": 10450,
+   "unseen": 4319,
+   "removed": 32135
+  },
+  "burst20": {
+   "supported": 17211,
+   "unknown": 93,
+   "unseen": 4296,
+   "removed": 32135
+  },
+  "authority20": {
+   "supported": 14348,
+   "unknown": 7252,
+   "unseen": 0,
+   "removed": 32135
+  }
+ },
+ "variants": [
+  {
+   "case": "c12",
+   "outcomes": [
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "invalid"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "valid",
+     "invalid"
+    ]
+   ]
+  },
+  {
+   "case": "c109",
+   "outcomes": [
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unseen",
+     "unseen"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "unknown",
+     "unknown"
+    ],
+    [
+     "valid",
+     "valid"
+    ]
+   ]
+  }
+ ]
+}

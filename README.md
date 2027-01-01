@@ -3,7 +3,7 @@
 **Can an auditor establish that an agent still had permission when a write took effect?**
 
 [Muhammad Dayan](https://dayan-aimlsecops.vercel.app/) · Independent Researcher · Lahore, Pakistan<br>
-[Preprint PDF](dayan.pdf) · [Replication guide](REPLICATION.md) · [Results](results/frozen.csv) · [BibTeX](dayan.bib) · [Research collaboration](#research-collaboration)
+[Interactive audit](https://dayan-aimlsecops.vercel.app/demo.html) · [Preprint PDF](dayan.pdf) · [Replication guide](REPLICATION.md) · [Results](results/frozen.csv) · [BibTeX](dayan.bib) · [Research collaboration](#research-collaboration)
 
 An assistant accepts a calendar request. The organizer withdraws permission before the calendar changes. Both the admission log and the write receipt show success. Which records would an investigator need to determine whether that update was authorized?
 
@@ -66,3 +66,7 @@ I welcome independent replication and feedback from researchers working on syste
 The agents are scripted. No customer data or production services were used. OpenAI ChatGPT developed the experimental design and code, ran analyses, prepared figures, searched the literature and drafted the manuscript under the author's direction. Deterministic code assigned verdicts. The synthetic identifiers provide no security guarantee. This software does not enforce access control.
 
 Use [CITATION.cff](CITATION.cff) or [BibTeX](dayan.bib) for attribution. No reuse license has been selected. Please contact the author through an issue about permissions beyond applicable law and platform terms.
+
+## Interactive replay
+
+Run `python demo_data.py` to regenerate the ten coverage settings and both sets of 64 verdict pairs. Run `node build.mjs`, then run `node test-demo.mjs` to check the control logic with a mock DOM. Serve `dist/` with `python -m http.server --directory dist 8000` and open `http://localhost:8000/demo.html`. The browser displays precomputed reviewer outputs. No trace or user input is uploaded.
